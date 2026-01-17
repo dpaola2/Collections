@@ -33,7 +33,9 @@ struct ContentView: View {
                 } else {
                     List {
                         ForEach(books) { book in
-                            BookRowView(book: book)
+                            NavigationLink(destination: BookDetailView(book: book)) {
+                                BookRowView(book: book)
+                            }
                         }
                         .onDelete(perform: deleteBooks)
                     }
