@@ -256,7 +256,6 @@
 				DEVELOPMENT_TEAM = MHJW9PMHE4;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Collections/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Collections needs camera access to scan ISBN barcodes on your books.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -290,7 +289,6 @@
 				DEVELOPMENT_TEAM = MHJW9PMHE4;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Collections/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Collections needs camera access to scan ISBN barcodes on your books.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

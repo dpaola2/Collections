@@ -54,7 +54,7 @@ struct ContentView: View {
             }
             .sheet(isPresented: $showAddBook) {
                 if let isbn = scannedISBN {
-                    AddBookView(isbn: isbn, isPresented: $showAddBook)
+                    AddBookView(isPresented: $showAddBook, isbn: isbn)
                 }
             }
             .onChange(of: scannedISBN) { oldValue, newValue in
