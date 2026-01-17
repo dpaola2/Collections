@@ -100,6 +100,11 @@ struct AddBookView: View {
     @State private var title = ""
     @State private var author = ""
     @State private var genre = ""
+    @State private var isLoading = true
+    @State private var errorMessage: String?
+    @State private var coverImageData: Data?
+
+    private let openLibraryService = OpenLibraryService()
 
     var body: some View {
         NavigationStack {
@@ -111,12 +116,30 @@ struct AddBookView: View {
                     Text("Scanned ISBN")
                 }
 
-                Section {
-                    TextField("Title", text: $title)
-                    TextField("Author", text: $author)
-                    TextField("Genre (optional)", text: $genre)
-                } header: {
-                    Text("Book Details")
+                if isLoading {
+                    Section {
+                        HStack {
+                            Spacer()
+                            ProgressView("Looking up book...")
+                            Spacer()
+                        }
+                    }
+                } else {
+                    if let errorMessage {
+                        Section {
+                            Text(errorMessage)
+                                .foregroundColor(.secondary)
+                                .font(.subheadline)
+                        }
+                    }
+
+                    Section {
+                        TextField("Title", text: $title)
+                        TextField("Author", text: $author)
+                        TextField("Genre (optional)", text: $genre)
+                    } header: {
+                        Text("Book Details")
+                    }
                 }
             }
             .navigationTitle("Add Book")
@@ -131,9 +154,46 @@ struct AddBookView: View {
                     Button("Save") {
                         saveBook()
                     }
-                    .disabled(title.isEmpty || author.isEmpty)
+                    .disabled(title.isEmpty || author.isEmpty || isLoading)
                 }
             }
+            .task {
+                await fetchBookMetadata()
+            }
+        }
+    }
+
+    private func fetchBookMetadata() async {
+        do {
+            let metadata = try await openLibraryService.fetchBook(isbn: isbn)
+            title = metadata.title
+
+            if let authorRef = metadata.authors?.first {
+                let authorName = try await openLibraryService.fetchAuthorName(key: authorRef.key)
+                author = authorName
+            }
+
+            if let coverURL = openLibraryService.coverImageURL(isbn: isbn) {
+                let (data, _) = try await URLSession.shared.data(from: coverURL)
+                coverImageData = data
+            }
+
+            isLoading = false
+        } catch let error as OpenLibraryError {
+            isLoading = false
+            switch error {
+            case .bookNotFound:
+                errorMessage = "Book not found. Please enter details manually."
+            case .invalidISBN:
+                errorMessage = "Invalid ISBN. Please enter details manually."
+            case .networkError:
+                errorMessage = "Network error. Please enter details manually."
+            case .decodingError:
+                errorMessage = "Could not parse book data. Please enter details manually."
+            }
+        } catch {
+            isLoading = false
+            errorMessage = "An error occurred. Please enter details manually."
         }
     }
 
@@ -142,7 +202,8 @@ struct AddBookView: View {
             title: title,
             author: author,
             isbn: isbn,
-            genre: genre.isEmpty ? nil : genre
+            genre: genre.isEmpty ? nil : genre,
+            coverImage: coverImageData
         )
         modelContext.insert(book)
         isPresented = false

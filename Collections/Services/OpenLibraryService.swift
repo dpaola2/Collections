@@ -40,6 +40,10 @@ struct AuthorReference: Codable, Sendable {
     let key: String
 }
 
+struct AuthorDetails: Codable, Sendable {
+    let name: String
+}
+
 actor OpenLibraryService {
     private let session: URLSession
     private let baseURL = "https://openlibrary.org"
@@ -82,6 +86,32 @@ actor OpenLibraryService {
         do {
             let decoder = JSONDecoder()
             return try decoder.decode(BookMetadata.self, from: data)
+        } catch {
+            throw OpenLibraryError.decodingError(error)
+        }
+    }
+
+    func fetchAuthorName(key: String) async throws -> String {
+        let url = URL(string: "\(baseURL)\(key).json")!
+
+        let data: Data
+        let response: URLResponse
+
+        do {
+            (data, response) = try await session.data(from: url)
+        } catch {
+            throw OpenLibraryError.networkError(error)
+        }
+
+        guard let httpResponse = response as? HTTPURLResponse,
+              (200...299).contains(httpResponse.statusCode) else {
+            throw OpenLibraryError.networkError(URLError(.badServerResponse))
+        }
+
+        do {
+            let decoder = JSONDecoder()
+            let author = try decoder.decode(AuthorDetails.self, from: data)
+            return author.name
         } catch {
             throw OpenLibraryError.decodingError(error)
         }
