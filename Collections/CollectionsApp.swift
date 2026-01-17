@@ -7,6 +7,7 @@
 
 import SwiftData
 import SwiftUI
+import SwiftData
 
 @main
 struct CollectionsApp: App {
