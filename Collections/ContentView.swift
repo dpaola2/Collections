@@ -76,16 +76,35 @@ struct BookRowView: View {
     let book: Book
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(book.title)
-                .font(.headline)
-            Text(book.author)
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-            if let isbn = book.isbn {
-                Text("ISBN: \(isbn)")
-                    .font(.caption)
+        HStack(spacing: 12) {
+            if let coverData = book.coverImage, let uiImage = UIImage(data: coverData) {
+                Image(uiImage: uiImage)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: 50, height: 70)
+                    .cornerRadius(4)
+                    .clipped()
+            } else {
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(Color.secondary.opacity(0.2))
+                    .frame(width: 50, height: 70)
+                    .overlay {
+                        Image(systemName: "book.closed")
+                            .foregroundColor(.secondary)
+                    }
+            }
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(book.title)
+                    .font(.headline)
+                Text(book.author)
+                    .font(.subheadline)
                     .foregroundColor(.secondary)
+                if let isbn = book.isbn {
+                    Text("ISBN: \(isbn)")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
             }
         }
         .padding(.vertical, 4)
@@ -130,6 +149,23 @@ struct AddBookView: View {
                             Text(errorMessage)
                                 .foregroundColor(.secondary)
                                 .font(.subheadline)
+                        }
+                    }
+
+                    if let coverImageData, let uiImage = UIImage(data: coverImageData) {
+                        Section {
+                            HStack {
+                                Spacer()
+                                Image(uiImage: uiImage)
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fit)
+                                    .frame(maxHeight: 200)
+                                    .cornerRadius(8)
+                                    .shadow(radius: 4)
+                                Spacer()
+                            }
+                        } header: {
+                            Text("Cover")
                         }
                     }
 
