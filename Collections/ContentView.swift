@@ -15,6 +15,17 @@ struct ContentView: View {
     @State private var showScanner = false
     @State private var scannedISBN: String?
     @State private var showAddBook = false
+    @State private var searchText = ""
+
+    private var filteredBooks: [Book] {
+        if searchText.isEmpty {
+            return books
+        }
+        return books.filter { book in
+            book.title.localizedCaseInsensitiveContains(searchText) ||
+            book.author.localizedCaseInsensitiveContains(searchText)
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -32,13 +43,14 @@ struct ContentView: View {
                     }
                 } else {
                     List {
-                        ForEach(books) { book in
+                        ForEach(filteredBooks) { book in
                             NavigationLink(destination: BookDetailView(book: book)) {
                                 BookRowView(book: book)
                             }
                         }
                         .onDelete(perform: deleteBooks)
                     }
+                    .searchable(text: $searchText, prompt: "Search by title or author")
                 }
             }
             .navigationTitle("My Books")
@@ -84,8 +96,7 @@ struct BookRowView: View {
                     .resizable()
                     .aspectRatio(contentMode: .fill)
                     .frame(width: 50, height: 70)
-                    .cornerRadius(4)
-                    .clipped()
+                    .clipShape(RoundedRectangle(cornerRadius: 4))
             } else {
                 RoundedRectangle(cornerRadius: 4)
                     .fill(Color.secondary.opacity(0.2))
@@ -99,14 +110,11 @@ struct BookRowView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(book.title)
                     .font(.headline)
+                    .lineLimit(2)
                 Text(book.author)
                     .font(.subheadline)
                     .foregroundColor(.secondary)
-                if let isbn = book.isbn {
-                    Text("ISBN: \(isbn)")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
+                    .lineLimit(1)
             }
         }
         .padding(.vertical, 4)
